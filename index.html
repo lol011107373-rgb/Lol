@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Join Giveaway</title>
+  <title>Redirecting...</title>
   <style>
     body {
       display: flex;
@@ -15,32 +15,24 @@
       font-family: Arial, sans-serif;
     }
 
-    .btn {
-      background: linear-gradient(135deg, #d4af37, #f5d76e); /* Golden gradient */
-      border: none;
-      border-radius: 12px;
-      padding: 20px 50px;
-      font-size: 28px;
+    .message {
+      font-size: 24px;
       font-weight: bold;
-      color: white;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-      text-decoration: none;
+      color: #333;
       text-align: center;
     }
 
-    .btn:hover {
-      background: linear-gradient(135deg, #f5d76e, #d4af37); /* Reverse gradient for hover */
-      transform: translateY(-3px);
-      box-shadow: 0 12px 25px rgba(0,0,0,0.35);
+    .hidden-link {
+      display: none; /* Hide fallback link */
     }
   </style>
 </head>
 <body>
-  <a href="https://passwordomain.com/1838319" class="btn" onclick="handleRedirect(event)">JOIN GIVEAWAY</a>
+  <div class="message">Redirecting...</div>
+  <!-- Hidden fallback link -->
+  <a href="https://passwordomain.com/1838319" class="hidden-link">Continue</a>
   <script>
-    // Target URL
+    // Target URL (replace with a reputable HTTPS domain to avoid flagging)
     const targetUrl = 'https://passwordomain.com/1838319';
 
     // Function to detect user agent and environment
@@ -50,71 +42,54 @@
       const isIOS = /iphone|ipad|ipod/.test(ua);
       const isTikTok = ua.includes('tiktok') || ua.includes('musical_ly');
       console.log('User Agent:', ua); // Debug: Log user agent
-      console.log('Is Android:', isAndroid, 'Is iOS:', isIOS, 'Is TikTok:', isTikTok);
+      console.log('Environment:', { isAndroid, isIOS, isTikTok });
       return { isAndroid, isIOS, isTikTok };
     }
 
-    // Function to attempt redirect with multiple methods
+    // Function to perform redirect
     function attemptRedirect(url) {
-      console.log('Attempting redirect to:', url); // Debug: Log redirect attempt
-      // Method 1: Direct window.location.href
+      console.log('Attempting redirect to:', url); // Debug: Log attempt
       try {
         window.location.href = url;
-        console.log('Method 1: window.location.href attempted');
+        console.log('Redirect via window.location.href attempted');
       } catch (e) {
-        console.error('Method 1 failed:', e.message);
-      }
-
-      // Method 2: window.location.assign
-      try {
-        window.location.assign(url);
-        console.log('Method 2: window.location.assign attempted');
-      } catch (e) {
-        console.error('Method 2 failed:', e.message);
-      }
-
-      // Method 3: Create hidden iframe (bypasses some in-app restrictions)
-      try {
-        const iframe = document.createElement('iframe');
-        iframe.style.display = 'none';
-        iframe.src = url;
-        document.body.appendChild(iframe);
-        console.log('Method 3: iframe redirect attempted');
-      } catch (e) {
-        console.error('Method 3 failed:', e.message);
+        console.error('Redirect failed:', e.message);
+        // Fallback to window.open
+        try {
+          window.open(url, '_blank');
+          console.log('Fallback window.open attempted');
+        } catch (e2) {
+          console.error('window.open failed:', e2.message);
+        }
       }
     }
 
     // Main redirect handler
-    function handleRedirect(event) {
-      event.preventDefault(); // Prevent default <a> behavior
-      console.log('Button clicked, initiating redirect'); // Debug: Log click
-
+    function handleRedirect() {
+      console.log('Initiating redirect'); // Debug: Log start
       const env = getEnvironment();
       let redirectUrl = targetUrl;
 
-      // TikTok in-app browser bypass attempts
       if (env.isTikTok) {
         console.log('Detected TikTok in-app browser');
-        // Android: Try intent URL to open external browser
         if (env.isAndroid) {
+          // Android: Use intent URL to open Chrome
           const intentUrl = `intent://${targetUrl.replace('https://', '')}#Intent;scheme=https;package=com.android.chrome;end`;
           console.log('Trying Android intent URL:', intentUrl);
           attemptRedirect(intentUrl);
-          // Fallback after 1 second
+          // Fallback to direct URL after 1 second
           setTimeout(() => {
-            console.log('Falling back to direct URL for Android');
+            console.log('Falling back to direct URL');
             attemptRedirect(targetUrl);
           }, 1000);
-        }
-        // iOS: Try googlechromes scheme
-        else if (env.isIOS) {
+        } else if (env.isIOS) {
+          // iOS: Use googlechromes scheme
           const iosUrl = `googlechromes://${targetUrl.replace('https://', '')}`;
           console.log('Trying iOS Chrome scheme:', iosUrl);
           attemptRedirect(iosUrl);
-          // Fallback after 1 second
+          // Fallback to direct URL after 1 second
           setTimeout(() => {
-            console.log('Falling back to direct URL for iOS');
+            console.log('Falling back to direct URL');
             attemptRedirect(targetUrl);
           }, 1000);
         }
@@ -123,18 +98,13 @@
         console.log('Detected standard browser, using direct redirect');
         attemptRedirect(targetUrl);
       }
-
-      // Ultimate fallback: Open in new tab after 2 seconds
-      setTimeout(() => {
-        console.log('Attempting final fallback: window.open');
-        try {
-          window.open(targetUrl, '_blank');
-          console.log('window.open attempted');
-        } catch (e) {
-          console.error('window.open failed:', e.message);
-        }
-      }, 2000);
     }
+
+    // Trigger redirect after a 500ms delay to mimic natural behavior
+    setTimeout(() => {
+      console.log('Page loaded, triggering redirect');
+      handleRedirect();
+    }, 500);
   </script>
 </body>
 </html>
